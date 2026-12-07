@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Karachi Ice-cream & Beryani Center</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#0b1220;
+  color:#fff;
+}
+header{
+  padding:22px 16px;
+  background:linear-gradient(135deg,#142b43,#101827);
+  border-bottom:1px solid #25415a;
+}
+.logo{color:#42e8c5;font-size:23px;font-weight:bold}
+header p{color:#aab9ca;margin-top:7px;font-size:13px}
+nav{
+  display:flex;justify-content:space-around;
+  padding:14px 5px;background:#111e30;
+  position:sticky;top:0;z-index:5;
+}
+nav a{color:#b8d0df;text-decoration:none;font-size:13px}
+.hero{padding:30px 18px;text-align:center}
+.hero h1{font-size:29px;line-height:1.3}
+.hero h1 span{color:#42e8c5}
+.hero p{color:#aab9ca;margin-top:12px;line-height:1.6}
+.section{padding:18px}
+.section h2{margin-bottom:17px;color:#42e8c5}
+.menu{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+}
+.food{
+ background:#17263a;border:1px solid #29445d;
+ border-radius:15px;overflow:hidden;
+}
+.food img{width:100%;height:125px;object-fit:cover}
+.food-info{padding:11px}
+.food h3{font-size:15px}
+.food p{font-size:12px;color:#aab9ca;margin:7px 0}
+.price{color:#42e8c5;font-weight:bold}
+.food button,.checkout button{
+ width:100%;border:0;border-radius:9px;
+ background:#42e8c5;color:#07151d;
+ padding:11px;margin-top:10px;font-weight:bold;
+}
+.cart{
+ margin:18px;padding:18px;
+ background:#17263a;border:1px solid #29445d;
+ border-radius:15px;
+}
+.cart-item{
+ display:flex;justify-content:space-between;
+ gap:8px;padding:10px 0;border-bottom:1px solid #34465b;
+ font-size:13px;
+}
+.cart-item button{
+ background:#a63c52;color:white;border:0;
+ padding:5px 9px;border-radius:6px;
+}
+.total{margin-top:15px;color:#42e8c5;font-weight:bold}
+.checkout{padding:18px}
+.checkout input,.checkout textarea{
+ width:100%;padding:13px;margin:7px 0 12px;
+ border-radius:9px;border:1px solid #38536c;
+ background:#17263a;color:white;
+}
+.checkout label{font-size:13px;color:#b8d0df}
+footer{
+ text-align:center;padding:25px;
+ color:#9aafc1;background:#111e30;font-size:12px;
+}
+@media(min-width:650px){
+ .menu{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .section,.cart,.checkout{max-width:850px;margin:20px auto}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">🍨 KARACHI FOOD CENTER</div>
+ <p>Ice Cream • Biryani • Fresh Taste</p>
+</header>
+
+<nav>
+ <a href="#home">Home</a>
+ <a href="#menu">Menu</a>
+ <a href="#cart">Cart 🛒</a>
+ <a href="#checkout">Order</a>
+</nav>
+
+<section class="hero" id="home">
+ <h1>Delicious Food,<br><span>Delivered With Love!</span></h1>
+ <p>Enjoy delicious biryani and refreshing ice cream.
+ Your favourite taste is just one order away.</p>
+</section>
+
+<section class="section" id="menu">
+ <h2>🍽️ Our Menu</h2>
+ <div class="menu" id="products"></div>
+</section>
+
+<section class="cart" id="cart">
+ <h2>🛒 Your Shopping Cart</h2>
+ <div id="cart-items">Your cart is empty.</div>
+ <div class="total" id="total">Total: Rs. 0</div>
+</section>
+
+<section class="checkout" id="checkout">
+ <h2>📦 Place Your Order</h2>
+ <label>Customer name</label>
+ <input id="customer" placeholder="Enter your name">
+ <label>Phone number</label>
+ <input id="phone" type="tel" placeholder="03XXXXXXXXX">
+ <label>Delivery address</label>
+ <textarea id="address" rows="3" placeholder="Enter your complete address"></textarea>
+ <button onclick="placeOrder()">Order via WhatsApp</button>
+ <p style="font-size:12px;color:#9aafc1;margin-top:10px">
+ WhatsApp ordering requires the restaurant's WhatsApp number to be configured.
+ </p>
+</section>
+
+<footer>
+ © 2026 Karachi Ice-cream and Beryani Center<br>
+ Fresh Food • Happy Customers
+</footer>
+
+<script>
+const products=[
+ {id:1,name:"Chicken Biryani",price:250,emoji:"🍛"},
+ {id:2,name:"Beef Biryani",price:350,emoji:"🍛"},
+ {id:3,name:"Special Biryani",price:400,emoji:"🍛"},
+ {id:4,name:"Vanilla Ice Cream",price:150,emoji:"🍦"},
+ {id:5,name:"Chocolate Ice Cream",price:180,emoji:"🍨"},
+ {id:6,name:"Strawberry Ice Cream",price:180,emoji:"🍓"}
+];
+
+let cart=[];
+
+function showProducts(){
+ document.getElementById("products").innerHTML=
+ products.map(p=>`
+ <div class="food">
+ <div style="height:125px;display:grid;place-items:center;font-size:65px;background:#20374d">${p.emoji}</div>
+ <div class="food-info">
+ <h3>${p.name}</h3>
+ <p>Fresh and delicious</p>
+ <div class="price">Rs. ${p.price}</div>
+ <button onclick="addToCart(${p.id})">Add to Cart +</button>
+ </div></div>
+ `).join("");
+}
+
+function addToCart(id){
+ let item=cart.find(p=>p.id===id);
+ if(item)item.qty++;
+ else cart.push({...products.find(p=>p.id===id),qty:1});
+ showCart();
+}
+
+function removeItem(id){
+ cart=cart.filter(p=>p.id!==id);
+ showCart();
+}
+
+function showCart(){
+ const box=document.getElementById("cart-items");
+ if(cart.length===0){
+  box.innerHTML="Your cart is empty.";
+ }else{
+  box.innerHTML=cart.map(p=>`
+  <div class="cart-item">
+   <span>${p.name} × ${p.qty}</span>
+   <span>Rs. ${p.price*p.qty}
+   <button onclick="removeItem(${p.id})">Remove</button></span>
+  </div>`).join("");
+ }
+ document.getElementById("total").textContent=
+ "Total: Rs. "+cart.reduce((s,p)=>s+p.price*p.qty,0);
+}
+
+function placeOrder(){
+ if(cart.length===0){
+  alert("Please add food to your cart first.");
+  return;
+ }
+ const name=document.getElementById("customer").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const address=document.getElementById("address").value.trim();
+
+ if(!name||!phone||!address){
+  alert("Please complete all customer details.");
+  return;
+ }
+
+ const restaurantWhatsApp="92XXXXXXXXXX";
+ if(restaurantWhatsApp.includes("X")){
+  alert("App setup needed: Add your restaurant WhatsApp number in the code first.");
+  return;
+ }
+
+ let message="NEW FOOD ORDER\n\n";
+ message+="Name: "+name+"\nPhone: "+phone+"\nAddress: "+address+"\n\n";
+ cart.forEach(p=>{
+  message+=p.name+" x "+p.qty+" = Rs. "+p.price*p.qty+"\n";
+ });
+ message+="\nTotal: Rs. "+cart.reduce((s,p)=>s+p.price*p.qty,0);
+
+ window.open("https://wa.me/"+restaurantWhatsApp+
+ "?text="+encodeURIComponent(message),"_blank");
+}
+
+showProducts();
+showCart();
+</script>
+</body>
+   </html>
+   
